@@ -809,22 +809,30 @@ export async function renderVideoJob(
           }
           totalDur = synced.totalDurationSec;
 
-          const stitchedVoicePath = path.join(config.audioDir, `${params.jobId}_voice.wav`);
-          const concatArgs: string[] = ['-y'];
-          const filterChains: string[] = [];
-          const audioLabels: string[] = [];
-          for (let i = 0; i < perSlideWavPaths.length; i++) {
-            concatArgs.push('-i', perSlideWavPaths[i]);
-            filterChains.push(`[${i}:a]apad=pad_dur=${pauseDurations[i].toFixed(3)}[sa${i}]`);
-            audioLabels.push(`[sa${i}]`);
-          }
-          filterChains.push(`${audioLabels.join('')}concat=n=${perSlideWavPaths.length}:v=0:a=1[vouta]`);
-          concatArgs.push('-filter_complex', filterChains.join(';'), '-map', '[vouta]', '-ar', '44100', '-ac', '2', stitchedVoicePath);
-          await execFileAsync('ffmpeg', concatArgs);
+          if (perSlideWavPaths.length > 0) {
+            const stitchedVoicePath = path.join(config.audioDir, `${params.jobId}_voice.wav`);
+            const concatArgs: string[] = ['-y'];
+            const filterChains: string[] = [];
+            const audioLabels: string[] = [];
+            for (let i = 0; i < perSlideWavPaths.length; i++) {
+              concatArgs.push('-i', perSlideWavPaths[i]);
+              filterChains.push(
+                `[${i}:a]aresample=44100,aformat=sample_fmts=s16:channel_layouts=stereo,apad=pad_dur=${pauseDurations[i].toFixed(3)}[sa${i}]`
+              );
+              audioLabels.push(`[sa${i}]`);
+            }
+            if (perSlideWavPaths.length === 1) {
+              filterChains.push(`[sa0]anull[vouta]`);
+            } else {
+              filterChains.push(`${audioLabels.join('')}concat=n=${perSlideWavPaths.length}:v=0:a=1[vouta]`);
+            }
+            concatArgs.push('-filter_complex', filterChains.join(';'), '-map', '[vouta]', '-ar', '44100', '-ac', '2', stitchedVoicePath);
+            await execFileAsync('ffmpeg', concatArgs);
 
-          voicePath = stitchedVoicePath;
-          voiceProviderUsed = Array.from(providerLabels).join(', ');
-          perSlideTtsSynced = true;
+            voicePath = stitchedVoicePath;
+            voiceProviderUsed = Array.from(providerLabels).join(', ');
+            perSlideTtsSynced = true;
+          }
         } finally {
           for (const p of perSlideWavPaths) {
             try {

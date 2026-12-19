@@ -936,8 +936,8 @@ export function validateBroadcastSlideLayout(params: {
   const maxCardW = isVertical ? 582 : isWide ? 412 : 696;
   const maxBoxH = isVertical ? 252 : isWide ? 344 : 172;
   const startFont = isVertical ? 32 : isWide ? 24 : 25;
-  const minFont = isVertical ? 21 : 17;
-  const maxLines = isVertical ? 7 : isWide ? 8 : 5;
+  const minFont = isVertical ? 21 : 16;
+  const maxLines = isVertical ? 7 : isWide ? 10 : 5;
 
   const fitted = fitBroadcastTextToBox({
     text: meta.guidanceText,
@@ -1635,11 +1635,11 @@ export function buildBroadcastSlideSvg(params: {
       text: meta.remedyText,
       maxWidth: 412,
       maxFont: 24,
-      minFont: 16.5,
-      maxLines: 4,
+      minFont: 14.5,
+      maxLines: 5,
       isBold: true,
-      lineHeightMult: 1.32,
-      maxBoxHeight: 100,
+      lineHeightMult: 1.30,
+      maxBoxHeight: 102,
     });
     const remFont = remFitted.fontSize;
     const remLineH = remFitted.lineHeight;
@@ -2078,10 +2078,10 @@ export function buildBroadcastSlideSvg(params: {
       text: meta.guidanceText,
       maxWidth: 416,
       maxFont: 24,
-      minFont: 18,
-      maxLines: 8,
+      minFont: 16,
+      maxLines: 10,
       isBold: false,
-      lineHeightMult: 1.40,
+      lineHeightMult: 1.38,
       maxBoxHeight: 332,
     });
     const gFirstY = Math.round(226 + (342 - ((gFitted.lines.length - 1) * gFitted.lineHeight + Math.round(gFitted.fontSize * 0.85))) / 2 + gFitted.fontSize * 0.78);
